@@ -34,6 +34,8 @@ pipeline:
           - "ORDER_DATE"
         - - "RANDSTR(10, RANDOM())"
           - "RANDOM_CODE"
+        - - "'Canada'"
+          - "country"
     Write RANDOM_DATA:
       type: "rewrite-table"
       sources:
