@@ -1,0 +1,60 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  metadata:
+    origin: "maia-01a25d8f-e01b-7e73-ace4-41a6cc926362"
+    description: "Generates 100 rows of random data and writes them to RANDOM_DATA in Snowflake"
+  components:
+    Generate Rows:
+      type: "generate-sequence"
+      parameters:
+        componentName: "Generate Rows"
+        startValue: "1"
+        incrementValue: "1"
+        endValue: "100"
+        outputColumn: "ID"
+    Random Values:
+      type: "calculator"
+      sources:
+        - "Generate Rows"
+      parameters:
+        componentName: "Random Values"
+        includeInputColumns: "Yes"
+        calculations:
+          - - "'Customer_' || \"ID\""
+            - "CUSTOMER_NAME"
+          - - "UNIFORM(18, 80, RANDOM())"
+            - "AGE"
+          - - "ROUND(UNIFORM(10::FLOAT, 1000::FLOAT, RANDOM()), 2)"
+            - "AMOUNT"
+          - - "DECODE(UNIFORM(1, 4, RANDOM()), 1, 'North', 2, 'South', 3, 'East', 'West')"
+            - "REGION"
+          - - "DATEADD(day, -UNIFORM(0, 365, RANDOM()), CURRENT_DATE())"
+            - "ORDER_DATE"
+          - - "RANDSTR(10, RANDOM())"
+            - "RANDOM_CODE"
+    Write RANDOM_DATA:
+      type: "rewrite-table"
+      sources:
+        - "Random Values"
+      parameters:
+        componentName: "Write RANDOM_DATA"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "RANDOM_DATA"
+        orderBy:
+design:
+  components:
+    Generate Rows:
+      position:
+        x: 0
+        y: 0
+    Random Values:
+      position:
+        x: 200
+        y: 0
+    Write RANDOM_DATA:
+      position:
+        x: 400
+        y: 0
